@@ -2,6 +2,8 @@
 Command line runner for the Music Recommender Simulation.
 """
 
+import os
+
 from .recommender import load_songs, recommend_songs
 
 _RESET  = "\033[0m";  _BOLD   = "\033[1m";  _DIM    = "\033[2m"
@@ -15,45 +17,46 @@ def _score_colour(score):
     return _RED
 
 def _score_bar(score, max_score=6.0):
-    filled = max(1, min(round((score / max_score) * SCORE_BAR_WIDTH), SCORE_BAR_WIDTH))
-    bar = "█" * filled + "░" * (SCORE_BAR_WIDTH - filled)
+    filled = max(0, min(round((score / max_score) * SCORE_BAR_WIDTH), SCORE_BAR_WIDTH))
+    bar = "#" * filled + "." * (SCORE_BAR_WIDTH - filled)
     return f"{_score_colour(score)}{bar}{_RESET}"
 
 def _format_reasons(explanation):
     reasons = [r.strip() for r in explanation.split("|") if r.strip()]
     lines = []
     for reason in reasons:
-        if "match"     in reason: bullet = f"{_GREEN}▸{_RESET}"
-        elif "proximity" in reason: bullet = f"{_CYAN}▸{_RESET}"
-        elif "novelty"   in reason: bullet = f"{_GREEN}★{_RESET}"
-        elif any(w in reason for w in ("penalty","decay","heard")): bullet = f"{_RED}▾{_RESET}"
-        else: bullet = f"{_DIM}·{_RESET}"
+        reason_lower = reason.lower()
+        if "proximity" in reason_lower: bullet = f"{_CYAN}>{_RESET}"
+        elif "genre match" in reason_lower or "mood match" in reason_lower: bullet = f"{_GREEN}>{_RESET}"
+        elif "novelty"   in reason: bullet = f"{_GREEN}*{_RESET}"
+        elif any(w in reason_lower for w in ("penalty","decay","heard")): bullet = f"{_RED}v{_RESET}"
+        else: bullet = f"{_DIM}-{_RESET}"
         lines.append(f"      {bullet} {_DIM}{reason}{_RESET}")
     return "\n".join(lines)
 
 def _print_header(user_prefs, total_songs, k):
     W = 54
-    print(f"\n{_BOLD}{'─'*W}{_RESET}")
+    print(f"\n{_BOLD}{'-'*W}{_RESET}")
     print(f"{_BOLD}  MUSIC RECOMMENDER{_RESET}")
-    print(f"{'─'*W}")
+    print(f"{'-'*W}")
     prefs = "  ".join(
         f"{_DIM}{k2}:{_RESET} {_WHITE}{v}{_RESET}"
         for k2,v in user_prefs.items() if k2 != "play_history"
     )
-    print(f"  Profile  →  {prefs}")
-    print(f"  Catalog  →  {_WHITE}{total_songs}{_RESET} songs   Top  →  {_WHITE}{k}{_RESET}")
-    print(f"{'─'*W}\n")
+    print(f"  Profile  ->  {prefs}")
+    print(f"  Catalog  ->  {_WHITE}{total_songs}{_RESET} songs   Top  ->  {_WHITE}{k}{_RESET}")
+    print(f"{'-'*W}\n")
 
 def _print_rec(rank, song, score, explanation):
     colour = _score_colour(score)
     print(f"  {_BOLD}{_WHITE}{rank:>2}.{_RESET}  {_BOLD}{song['title']:<26}{_RESET}{_DIM}{song['artist']}{_RESET}")
-    print(f"        {_score_bar(score)}  {colour}{_BOLD}{score:>5.2f}{_RESET}  {_DIM}{song['genre']} · {song['mood']}{_RESET}")
+    print(f"        {_score_bar(score)}  {colour}{_BOLD}{score:>5.2f}{_RESET}  {_DIM}{song['genre']} / {song['mood']}{_RESET}")
     print(_format_reasons(explanation))
     print()
 
 def _print_footer(k):
-    print(f"{'─'*54}")
-    print(f"  {_DIM}{k} recommendations ranked highest → lowest score{_RESET}\n")
+    print(f"{'-'*54}")
+    print(f"  {_DIM}{k} recommendations ranked highest -> lowest score{_RESET}\n")
 
 def main():
     songs = load_songs("data/songs.csv")
@@ -107,8 +110,9 @@ def main():
         },
     }
 
-    # Change this to any key above to test it, or None for real taste profile
-    ACTIVE_PROFILE = None   # e.g. "contradiction" | "ghost" | "overplayed" etc.
+    # Set ACTIVE_PROFILE in the environment to test a profile, or leave unset
+    # for the real taste profile.
+    ACTIVE_PROFILE = os.getenv("ACTIVE_PROFILE")
 
     # ------------------------------------------------------------------
     # Taste profile — sourced from taste_profile.py

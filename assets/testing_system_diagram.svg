@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 760" role="img" aria-labelledby="title desc" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif">
+  <title id="title">Music recommender reliability testing system</title>
+  <desc id="desc">Diagram showing how the 20-test reliability suite validates the recommender pipeline across five categories: consistency, scoring validation, ranking adjustments, edge cases, and explanation quality.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1 L8 5 L2 9" fill="none" stroke="#9c9a92" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1 L8 5 L2 9" fill="none" stroke="#5dcaa5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1 L8 5 L2 9" fill="none" stroke="#e07b7b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="760" fill="#1f1f1d"/>
+
+  <!-- Title -->
+  <text x="480" y="36" text-anchor="middle" fill="#faf9f5" font-size="20" font-weight="600">Reliability &amp; Testing System</text>
+  <text x="480" y="58" text-anchor="middle" fill="#b4b2a9" font-size="13">tests/test_reliability.py — 20 tests, 5 categories, 22 total with test_recommender.py</text>
+
+  <!-- ============== INPUT (test fixtures) ============== -->
+  <g>
+    <rect x="60" y="90" width="200" height="64" rx="8" fill="#444441" stroke="#b4b2a9" stroke-width="0.6"/>
+    <text x="160" y="115" text-anchor="middle" fill="#d3d1c7" font-size="14" font-weight="600">Test fixtures</text>
+    <text x="160" y="134" text-anchor="middle" fill="#b4b2a9" font-size="11">data/songs.csv (18 songs)</text>
+    <text x="160" y="148" text-anchor="middle" fill="#b4b2a9" font-size="11">+ user_prefs profiles</text>
+  </g>
+
+  <g>
+    <rect x="380" y="90" width="200" height="64" rx="8" fill="#444441" stroke="#b4b2a9" stroke-width="0.6"/>
+    <text x="480" y="115" text-anchor="middle" fill="#d3d1c7" font-size="14" font-weight="600">pytest runner</text>
+    <text x="480" y="134" text-anchor="middle" fill="#b4b2a9" font-size="11">python -m pytest tests/</text>
+    <text x="480" y="148" text-anchor="middle" fill="#b4b2a9" font-size="11">test_reliability.py -v</text>
+  </g>
+
+  <g>
+    <rect x="700" y="90" width="200" height="64" rx="8" fill="#444441" stroke="#b4b2a9" stroke-width="0.6"/>
+    <text x="800" y="115" text-anchor="middle" fill="#d3d1c7" font-size="14" font-weight="600">System under test</text>
+    <text x="800" y="134" text-anchor="middle" fill="#b4b2a9" font-size="11">src/recommender.py</text>
+    <text x="800" y="148" text-anchor="middle" fill="#b4b2a9" font-size="11">load_songs / score_song / recommend_songs</text>
+  </g>
+
+  <!-- arrows: fixtures + SUT -> pytest -->
+  <line x1="260" y1="122" x2="378" y2="122" stroke="#9c9a92" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="700" y1="122" x2="582" y2="122" stroke="#9c9a92" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- arrow: pytest down to test categories -->
+  <line x1="480" y1="154" x2="480" y2="190" stroke="#9c9a92" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============== TEST CATEGORIES (5 columns) ============== -->
+  <text x="480" y="208" text-anchor="middle" fill="#faf9f5" font-size="14" font-weight="600">Five test categories</text>
+
+  <!-- Category 1: Consistency -->
+  <g>
+    <rect x="30" y="225" width="170" height="220" rx="10" fill="#085041" stroke="#5dcaa5" stroke-width="0.8"/>
+    <text x="115" y="250" text-anchor="middle" fill="#9fe1cb" font-size="13" font-weight="700">1. Consistency</text>
+    <text x="115" y="268" text-anchor="middle" fill="#5dcaa5" font-size="10">Same input → same output</text>
+
+    <line x1="50" y1="280" x2="180" y2="280" stroke="#5dcaa5" stroke-opacity="0.3" stroke-width="0.5"/>
+
+    <text x="45" y="298" fill="#d3d1c7" font-size="10">• test_deterministic_</text>
+    <text x="45" y="312" fill="#d3d1c7" font-size="10">  recommendations</text>
+    <text x="45" y="332" fill="#d3d1c7" font-size="10">• test_score_song_is_</text>
+    <text x="45" y="346" fill="#d3d1c7" font-size="10">  deterministic</text>
+
+    <text x="115" y="380" text-anchor="middle" fill="#5dcaa5" font-size="10" font-weight="600">Catches:</text>
+    <text x="115" y="395" text-anchor="middle" fill="#b4b2a9" font-size="10">randomness,</text>
+    <text x="115" y="408" text-anchor="middle" fill="#b4b2a9" font-size="10">caching errors,</text>
+    <text x="115" y="421" text-anchor="middle" fill="#b4b2a9" font-size="10">FP drift</text>
+  </g>
+
+  <!-- Category 2: Scoring validation -->
+  <g>
+    <rect x="216" y="225" width="170" height="220" rx="10" fill="#0c447c" stroke="#85b7eb" stroke-width="0.8"/>
+    <text x="301" y="250" text-anchor="middle" fill="#b5d4f4" font-size="13" font-weight="700">2. Scoring validation</text>
+    <text x="301" y="268" text-anchor="middle" fill="#85b7eb" font-size="10">Per-song score formula</text>
+
+    <line x1="236" y1="280" x2="366" y2="280" stroke="#85b7eb" stroke-opacity="0.3" stroke-width="0.5"/>
+
+    <text x="231" y="298" fill="#d3d1c7" font-size="10">• genre_match_bonus</text>
+    <text x="231" y="312" fill="#d3d1c7" font-size="10">• genre_mismatch_no_bonus</text>
+    <text x="231" y="326" fill="#d3d1c7" font-size="10">• mood_match_bonus</text>
+    <text x="231" y="340" fill="#d3d1c7" font-size="10">• energy_proximity_</text>
+    <text x="231" y="354" fill="#d3d1c7" font-size="10">  gaussian</text>
+    <text x="231" y="368" fill="#d3d1c7" font-size="10">• acousticness_proximity</text>
+    <text x="231" y="382" fill="#d3d1c7" font-size="10">• no_preferences_</text>
+    <text x="231" y="396" fill="#d3d1c7" font-size="10">  yields_zero_score</text>
+
+    <text x="301" y="425" text-anchor="middle" fill="#85b7eb" font-size="10" font-weight="600">Catches: weight bugs, formula errors</text>
+  </g>
+
+  <!-- Category 3: Ranking adjustments -->
+  <g>
+    <rect x="402" y="225" width="170" height="220" rx="10" fill="#27500a" stroke="#97c459" stroke-width="0.8"/>
+    <text x="487" y="250" text-anchor="middle" fill="#c0dd97" font-size="13" font-weight="700">3. Ranking adjustments</text>
+    <text x="487" y="268" text-anchor="middle" fill="#97c459" font-size="10">Decay, novelty, spread</text>
+
+    <line x1="422" y1="280" x2="552" y2="280" stroke="#97c459" stroke-opacity="0.3" stroke-width="0.5"/>
+
+    <text x="417" y="298" fill="#d3d1c7" font-size="10">• repeat_decay_</text>
+    <text x="417" y="312" fill="#d3d1c7" font-size="10">  suppresses_overplayed</text>
+    <text x="417" y="332" fill="#d3d1c7" font-size="10">• novelty_boost_appears_</text>
+    <text x="417" y="346" fill="#d3d1c7" font-size="10">  in_explanation</text>
+    <text x="417" y="366" fill="#d3d1c7" font-size="10">• artist_spread_prevents_</text>
+    <text x="417" y="380" fill="#d3d1c7" font-size="10">  duplicates</text>
+    <text x="417" y="400" fill="#d3d1c7" font-size="10">• recommendations_</text>
+    <text x="417" y="414" fill="#d3d1c7" font-size="10">  sorted_descending</text>
+
+    <text x="487" y="435" text-anchor="middle" fill="#97c459" font-size="10" font-weight="600">Catches: sort/multiplier bugs</text>
+  </g>
+
+  <!-- Category 4: Edge cases -->
+  <g>
+    <rect x="588" y="225" width="170" height="220" rx="10" fill="#5a3a08" stroke="#d4a14d" stroke-width="0.8"/>
+    <text x="673" y="250" text-anchor="middle" fill="#f0c98c" font-size="13" font-weight="700">4. Edge cases</text>
+    <text x="673" y="268" text-anchor="middle" fill="#d4a14d" font-size="10">Adversarial profiles</text>
+
+    <line x1="608" y1="280" x2="738" y2="280" stroke="#d4a14d" stroke-opacity="0.3" stroke-width="0.5"/>
+
+    <text x="603" y="298" fill="#d3d1c7" font-size="10">• ghost_profile_</text>
+    <text x="603" y="312" fill="#d3d1c7" font-size="10">  returns_k_songs</text>
+    <text x="603" y="332" fill="#d3d1c7" font-size="10">• contradiction_profile_</text>
+    <text x="603" y="346" fill="#d3d1c7" font-size="10">  does_not_crash</text>
+    <text x="603" y="366" fill="#d3d1c7" font-size="10">• impossible_target_</text>
+    <text x="603" y="380" fill="#d3d1c7" font-size="10">  midpoint</text>
+    <text x="603" y="400" fill="#d3d1c7" font-size="10">• k_larger_than_catalog</text>
+    <text x="603" y="414" fill="#d3d1c7" font-size="10">• empty_catalog</text>
+
+    <text x="673" y="435" text-anchor="middle" fill="#d4a14d" font-size="10" font-weight="600">Catches: crashes, NaN, fallback bugs</text>
+  </g>
+
+  <!-- Category 5: Explanation quality -->
+  <g>
+    <rect x="774" y="225" width="170" height="220" rx="10" fill="#502a5a" stroke="#c997d4" stroke-width="0.8"/>
+    <text x="859" y="250" text-anchor="middle" fill="#dcb8e4" font-size="13" font-weight="700">5. Explanation quality</text>
+    <text x="859" y="268" text-anchor="middle" fill="#c997d4" font-size="10">Human-readable reasons</text>
+
+    <line x1="794" y1="280" x2="924" y2="280" stroke="#c997d4" stroke-opacity="0.3" stroke-width="0.5"/>
+
+    <text x="789" y="298" fill="#d3d1c7" font-size="10">• explanations_are_</text>
+    <text x="789" y="312" fill="#d3d1c7" font-size="10">  non_empty_strings</text>
+    <text x="789" y="332" fill="#d3d1c7" font-size="10">• explanations_use_</text>
+    <text x="789" y="346" fill="#d3d1c7" font-size="10">  pipe_separator</text>
+    <text x="789" y="366" fill="#d3d1c7" font-size="10">• explanations_mention_</text>
+    <text x="789" y="380" fill="#d3d1c7" font-size="10">  scoring_components</text>
+
+    <text x="859" y="425" text-anchor="middle" fill="#c997d4" font-size="10" font-weight="600">Catches: silent failures,</text>
+    <text x="859" y="438" text-anchor="middle" fill="#c997d4" font-size="10" font-weight="600">missing fields</text>
+  </g>
+
+  <!-- ============== FEEDBACK ARROWS to SUT components ============== -->
+  <text x="480" y="478" text-anchor="middle" fill="#b4b2a9" font-size="11" font-style="italic">Each category exercises a specific layer of the pipeline ↓</text>
+
+  <!-- ============== PIPELINE LAYER (under test) ============== -->
+  <g>
+    <rect x="60" y="495" width="190" height="80" rx="8" fill="#2a2a28" stroke="#85b7eb" stroke-width="0.8"/>
+    <text x="155" y="520" text-anchor="middle" fill="#b5d4f4" font-size="13" font-weight="600">load_songs()</text>
+    <text x="155" y="540" text-anchor="middle" fill="#b4b2a9" font-size="11">Parses CSV →</text>
+    <text x="155" y="556" text-anchor="middle" fill="#b4b2a9" font-size="11">list of song dicts</text>
+  </g>
+
+  <g>
+    <rect x="280" y="495" width="190" height="80" rx="8" fill="#2a2a28" stroke="#85b7eb" stroke-width="0.8"/>
+    <text x="375" y="520" text-anchor="middle" fill="#b5d4f4" font-size="13" font-weight="600">score_song()</text>
+    <text x="375" y="540" text-anchor="middle" fill="#b4b2a9" font-size="11">Genre + mood bonuses</text>
+    <text x="375" y="556" text-anchor="middle" fill="#b4b2a9" font-size="11">+ Gaussian proximity</text>
+  </g>
+
+  <g>
+    <rect x="500" y="495" width="190" height="80" rx="8" fill="#2a2a28" stroke="#85b7eb" stroke-width="0.8"/>
+    <text x="595" y="520" text-anchor="middle" fill="#b5d4f4" font-size="13" font-weight="600">recommend_songs()</text>
+    <text x="595" y="540" text-anchor="middle" fill="#b4b2a9" font-size="11">Decay × novelty × spread</text>
+    <text x="595" y="556" text-anchor="middle" fill="#b4b2a9" font-size="11">→ sort → top k</text>
+  </g>
+
+  <g>
+    <rect x="720" y="495" width="190" height="80" rx="8" fill="#2a2a28" stroke="#85b7eb" stroke-width="0.8"/>
+    <text x="815" y="520" text-anchor="middle" fill="#b5d4f4" font-size="13" font-weight="600">explanation string</text>
+    <text x="815" y="540" text-anchor="middle" fill="#b4b2a9" font-size="11">"reason1 | reason2 | ..."</text>
+    <text x="815" y="556" text-anchor="middle" fill="#b4b2a9" font-size="11">per recommendation</text>
+  </g>
+
+  <!-- Dashed feedback arrows from test categories down to pipeline pieces -->
+  <line x1="115" y1="445" x2="155" y2="495" stroke="#5dcaa5" stroke-opacity="0.55" stroke-dasharray="4 3" stroke-width="1.4" marker-end="url(#arrowGreen)"/>
+  <line x1="301" y1="445" x2="375" y2="495" stroke="#85b7eb" stroke-opacity="0.55" stroke-dasharray="4 3" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="487" y1="445" x2="595" y2="495" stroke="#97c459" stroke-opacity="0.55" stroke-dasharray="4 3" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="673" y1="445" x2="595" y2="495" stroke="#d4a14d" stroke-opacity="0.55" stroke-dasharray="4 3" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="859" y1="445" x2="815" y2="495" stroke="#c997d4" stroke-opacity="0.55" stroke-dasharray="4 3" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+  <!-- ============== RESULT BAR ============== -->
+  <g>
+    <rect x="60" y="615" width="840" height="60" rx="10" fill="#0d2e16" stroke="#5dcaa5" stroke-width="0.8"/>
+    <text x="480" y="640" text-anchor="middle" fill="#9fe1cb" font-size="14" font-weight="700">pytest result: 22 passed in ~1.2s</text>
+    <text x="480" y="660" text-anchor="middle" fill="#5dcaa5" font-size="11">2 (test_recommender.py) + 20 (test_reliability.py) — green = ship • red = block merge</text>
+  </g>
+
+  <!-- pass/fail flow back to user -->
+  <g>
+    <rect x="320" y="700" width="320" height="40" rx="8" fill="#262624"/>
+    <text x="480" y="725" text-anchor="middle" fill="#c2c0b6" font-size="12">Run: python -m pytest tests/test_reliability.py -v</text>
+  </g>
+  <line x1="480" y1="675" x2="480" y2="700" stroke="#5dcaa5" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+</svg>

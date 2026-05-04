@@ -1,20 +1,20 @@
+from dataclasses import dataclass
 import csv
 import math
 import os
-from typing import List, Dict, Tuple, Optional
-from dataclasses import dataclass
+from typing import Dict, List, Tuple
 
 
 # ---------------------------------------------------------------------------
 # Scoring constants (ported from hybrid recommender)
 # ---------------------------------------------------------------------------
 
-GENRE_MATCH_BONUS = 1.0     # ★ CHANGED: halved from 2.0 — genre is a weaker signal
+GENRE_MATCH_BONUS = 1.0     # halved from 2.0; genre is a weaker signal
 MOOD_MATCH_BONUS  = 1.5     # flat bonus for exact mood match
 ENERGY_SIGMA      = 0.22    # Gaussian width for energy proximity
 ACOUSTIC_SIGMA    = 0.22    # Gaussian width for acousticness proximity
 VALENCE_SIGMA     = 0.22    # Gaussian width for valence proximity
-ENERGY_WEIGHT     = 2.0     # ★ CHANGED: doubled from 1.0 — energy is the primary signal
+ENERGY_WEIGHT     = 2.0     # doubled from 1.0; energy is the primary signal
 ACOUSTIC_WEIGHT   = 0.8     # max contribution from acousticness Gaussian
 VALENCE_WEIGHT    = 0.8     # max contribution from valence Gaussian
 
@@ -63,12 +63,41 @@ class Recommender:
         self.songs = songs
 
     def recommend(self, user: UserProfile, k: int = 5) -> List[Song]:
-        # TODO: Implement recommendation logic
-        return self.songs[:k]
+        """Return songs sorted by the same scoring logic used by the CLI."""
+        song_dicts = [_song_to_dict(song) for song in self.songs]
+        ranked = recommend_songs(_profile_to_prefs(user), song_dicts, k=k)
+        id_to_song = {song.id: song for song in self.songs}
+        return [id_to_song[item["id"]] for item, _, _ in ranked]
 
     def explain_recommendation(self, user: UserProfile, song: Song) -> str:
-        # TODO: Implement explanation logic
-        return "Explanation placeholder"
+        """Explain why one song matches a user profile."""
+        _, reasons = score_song(_profile_to_prefs(user), _song_to_dict(song))
+        return " | ".join(reasons)
+
+
+def _song_to_dict(song: Song) -> Dict:
+    return {
+        "id": song.id,
+        "title": song.title,
+        "artist": song.artist,
+        "genre": song.genre,
+        "mood": song.mood,
+        "energy": song.energy,
+        "tempo_bpm": song.tempo_bpm,
+        "valence": song.valence,
+        "danceability": song.danceability,
+        "acousticness": song.acousticness,
+    }
+
+
+def _profile_to_prefs(user: UserProfile) -> Dict:
+    prefs = {
+        "genre": user.favorite_genre,
+        "mood": user.favorite_mood,
+        "energy": user.target_energy,
+    }
+    prefs["acousticness"] = 0.75 if user.likes_acoustic else 0.25
+    return {key: value for key, value in prefs.items() if value is not None}
 
 def load_songs(csv_path: str) -> List[Dict]:
     """
@@ -103,9 +132,9 @@ def score_song(user_prefs: Dict, song: Dict) -> Tuple[float, List[str]]:
     explaining each contribution to the final score.
 
     Scoring components (ported from hybrid recommender):
-      1. Genre match          — flat +2.0 bonus
+      1. Genre match          — flat +1.0 bonus
       2. Mood match           — flat +1.5 bonus
-      3. Energy proximity     — Gaussian, weighted x1.0
+      3. Energy proximity     — Gaussian, weighted x2.0
       4. Acousticness proximity — Gaussian, weighted x0.8 (if pref supplied)
       5. Valence proximity    — Gaussian, weighted x0.8 (if pref supplied)
     """
@@ -188,7 +217,14 @@ def recommend_songs(user_prefs: Dict, songs: List[Dict], k: int = 5) -> List[Tup
         # Formula: 1.18 / (1 + 0.20 * play_count)
         # 0 plays → ×1.18 (novelty boost)   8 plays → ×0.45 (heavy decay)
         play_count   = play_history.get(song["id"], 0)
-        decay        = 1.18 / (1 + 0.20 * play_count)
+        if play_count == 0 and "unheard_multiplier" in user_prefs:
+            decay = user_prefs["unheard_multiplier"]
+        elif 0 < play_count < 5 and "heard_multiplier" in user_prefs:
+            decay = user_prefs["heard_multiplier"]
+        elif play_count >= 5 and "overplayed_multiplier" in user_prefs:
+            decay = user_prefs["overplayed_multiplier"]
+        else:
+            decay = 1.18 / (1 + 0.20 * play_count)
         final_score  = round(base_score * decay, 4)
 
         if play_count == 0:
@@ -223,8 +259,9 @@ def recommend_songs(user_prefs: Dict, songs: List[Dict], k: int = 5) -> List[Tup
         if artist in seen_artists:
             first_idx = seen_artists.index(artist)
             if first_idx < ARTIST_SPREAD_WINDOW:
-                item["final_score"] = round(item["final_score"] * 0.35, 4)
-                item["reasons"].append("artist spread penalty (×0.35)")
+                duplicate_penalty = user_prefs.get("duplicate_penalty", 0.35)
+                item["final_score"] = round(item["final_score"] * duplicate_penalty, 4)
+                item["reasons"].append(f"artist spread penalty (×{duplicate_penalty:.2f})")
         seen_artists.append(artist)
 
     # ------------------------------------------------------------------
